@@ -71,9 +71,9 @@ confgen_arguments = {
 }
 # The commands to run in dunerc, as a list
 dunerc_command_list = (
-    "boot wait 5 conf start wait 1 enable-triggers wait ".split()
+    "boot wait 5 conf wait 1 start wait 1 enable-triggers wait ".split()
     + [str(run_duration)]
-    + "disable-triggers wait 2 drain-dataflow wait 2 stop-trigger-sources stop scrap terminate".split()
+    + "disable-triggers wait 2 drain-dataflow wait 2 stop-trigger-sources stop wait 1 scrap terminate".split()
 )
 
 # The tests themselves
