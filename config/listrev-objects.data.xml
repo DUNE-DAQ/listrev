@@ -63,7 +63,7 @@
 
 <oks-data>
 
-<info name="" type="" num-of-items="67" oks-format="data" oks-version="862f2957270" created-by="gjc" created-on="thinkpad" creation-time="20231116T105446" last-modified-by="mroda" last-modified-on="mroda-xpsp" last-modification-time="20261124T153703"/>
+<info name="" type="" num-of-items="69" oks-format="data" oks-version="862f2957270" created-by="gjc" created-on="thinkpad" creation-time="20231116T105446" last-modified-by="mroda" last-modified-on="mroda-xpsp" last-modification-time="20261202T131358"/>
 
 <include>
  <file path="schema/confmodel/dunedaq.schema.xml"/>
@@ -118,12 +118,21 @@
  <attr name="offline_data_stream" type="string" val="cosmics"/>
 </obj>
 
+<obj class="FSMPreTransition" id="conf">
+ <attr name="mandatory" type="string">
+  <data val=""/>
+ </attr>
+ <rel name="actions">
+  <ref class="FSMaction" id="optional_reconf"/>
+ </rel>
+</obj>
+
 <obj class="FSMPreTransition" id="reconf">
  <attr name="mandatory" type="string">
   <data val=""/>
  </attr>
  <rel name="actions">
-  <ref class="FSMaction" id="reload_conf"/>
+  <ref class="FSMaction" id="forceful_reconf"/>
  </rel>
 </obj>
 
@@ -140,11 +149,14 @@
  <attr name="name" type="string" val="user-provided-run-number"/>
 </obj>
 
-<obj class="FSMaction" id="reload_conf">
+<obj class="FSMaction" id="forceful_reconf">
  <attr name="name" type="string" val="reload-conf"/>
- <attr name="commands" type="string">
-  <data val=""/>
- </attr>
+ <attr name="method_name" type="string" val="forceful_reconf"/>
+</obj>
+
+<obj class="FSMaction" id="optional_reconf">
+ <attr name="name" type="string" val="reload-conf"/>
+ <attr name="method_name" type="string" val="optional_reconf"/>
 </obj>
 
 <obj class="FSMconfiguration" id="fsmConf-test">
@@ -217,6 +229,7 @@
  <attr name="source" type="string" val="initial"/>
  <attr name="dest" type="string" val="configured"/>
  <attr name="cmd" type="string" val="conf"/>
+ <rel name="pre_transition" class="FSMPreTransition" id="conf"/>
 </obj>
 
 <obj class="FSMtransition" id="disable_triggers">
