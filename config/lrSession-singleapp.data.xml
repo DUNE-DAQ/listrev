@@ -141,7 +141,7 @@
  <attr name="min_list_size" type="u32" val="5"/>
  <attr name="max_list_size" type="u32" val="20"/>
  <attr name="max_outstanding_requests" type="u32" val="100"/>
- <attr name="request_rate_hz" type="u32" val="1"/>
+ <attr name="request_rate_hz" type="u32" val="100"/>
  <rel name="inputs">
   <ref class="Queue" id="validator_list_queue"/>
  </rel>

@@ -135,8 +135,6 @@ RandomDataListGenerator::do_stop(const CommandData_t& /*args*/)
 
   auto iom = iomanager::IOManager::get();
   iom->remove_callback<RequestList>(m_request_connection);
-  iom->remove_callback<CreateList>(m_create_connection, get_name());
-  m_storage.flush();
 
   TLOG() << get_name() << " successfully stopped";
 
@@ -152,6 +150,10 @@ void
 RandomDataListGenerator::do_unconfigure(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
+
+  auto iom = iomanager::IOManager::get();
+  iom->remove_callback<CreateList>(m_create_connection, get_name());
+  m_storage.flush();
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }
