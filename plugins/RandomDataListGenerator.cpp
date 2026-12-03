@@ -48,7 +48,6 @@ RandomDataListGenerator::RandomDataListGenerator(const std::string& name)
   register_command("hello", &RandomDataListGenerator::do_hello);
 }
 
-
 void
 RandomDataListGenerator::generate_opmon_data()
 {
@@ -67,7 +66,7 @@ RandomDataListGenerator::do_conf(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
 
-  auto & manager = get_configuration_manager();
+  auto& manager = get_configuration_manager();
   auto mdal = manager.get_dal<dal::RandomDataListGenerator>(get_name());
 
   if (mdal == nullptr) {
@@ -83,18 +82,19 @@ RandomDataListGenerator::do_conf(const CommandData_t& /*args*/)
     }
   }
 
-  // these are just tests to check if the connections are ok
+  // check if the connections are ok
+  // (the order of these calls is important:  direct-connection receivers first,
+  // followed by pub-sub senders, then direct-connection senders, and finally
+  // pub-sub receivers)
   auto iom = iomanager::IOManager::get();
-  iom->get_receiver<RequestList>(m_request_connection);
-  iom->get_receiver<CreateList>(m_create_connection, get_name());
+  iom->check_receiver_readiness<RequestList>(m_request_connection, std::chrono::milliseconds(5000));
+  iom->check_receiver_readiness<CreateList>(m_create_connection, std::chrono::milliseconds(5000));
 
   m_send_timeout = std::chrono::milliseconds(mdal->get_send_timeout_ms());
   m_request_timeout = std::chrono::milliseconds(mdal->get_request_timeout_ms());
   m_generator_id = mdal->get_generator_id();
   m_list_mode =
     static_cast<ListMode>(m_generator_id % (static_cast<uint16_t>(ListMode::MAX) + 1)); // NOLINT(build/unsigned)
-
-
 
   // Add this callback early as this is a pub/sub connection
   iom->add_callback<CreateList>(m_create_connection,

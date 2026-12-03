@@ -51,7 +51,6 @@ public:
   ListReverser(ListReverser&&) = delete;                 ///< ListReverser is not move-constructible
   ListReverser& operator=(ListReverser&&) = delete;      ///< ListReverser is not move-assignable
 
-  
 protected:
   void generate_opmon_data() override;
 

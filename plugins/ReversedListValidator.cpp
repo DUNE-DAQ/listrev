@@ -54,7 +54,7 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
 
-  auto & manager = get_configuration_manager();
+  auto& manager = get_configuration_manager();
 
   auto mdal = manager.get_dal<dal::ReversedListValidator>(get_name());
   for (auto con : mdal->get_inputs()) {
@@ -78,10 +78,16 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
   }
   m_num_generators = m_generatorIds.size();
 
-  // these are just tests to check if the connections are ok
+  // check if the connections are ok
+  // (the order of these calls is important:  direct-connection receivers first,
+  // followed by pub-sub senders, then direct-connection senders, and finally
+  // pub-sub receivers)
   auto iom = iomanager::IOManager::get();
-  iom->get_receiver<ReversedList>(m_list_connection);
-  iom->get_sender<CreateList>(m_create_connection);
+  iom->check_receiver_readiness<ReversedList>(m_list_connection, std::chrono::milliseconds(5000));
+  iom->check_sender_readiness<CreateList>(m_create_connection, std::chrono::milliseconds(5000));
+  for (auto const& tmp_conn : m_reveserIds) {
+    iom->check_sender_readiness<RequestList>(tmp_conn, std::chrono::milliseconds(5000));
+  }
 
   m_send_timeout = std::chrono::milliseconds(mdal->get_send_timeout_ms());
   m_request_timeout = std::chrono::milliseconds(mdal->get_request_timeout_ms());
@@ -94,7 +100,6 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
   TLOG() << get_name() << " successfully configured";
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_conf() method";
 }
-
 
 void
 ReversedListValidator::generate_opmon_data()

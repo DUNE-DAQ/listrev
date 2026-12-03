@@ -53,7 +53,7 @@ ListReverser::do_conf(const CommandData_t& /*startobj*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
 
-  auto & manager = get_configuration_manager();
+  auto& manager = get_configuration_manager();
 
   auto mdal = manager.get_dal<dal::ListReverser>(get_name());
   for (auto con : mdal->get_inputs()) {
@@ -65,21 +65,21 @@ ListReverser::do_conf(const CommandData_t& /*startobj*/)
     }
   }
 
-  try {
-    get_iom_receiver<IntList>(m_list_connection);
-  } catch (const ers::Issue& excpt) {
-    throw InvalidQueueFatalError(ERS_HERE, get_name(), "input", excpt);
-  }
-  try {
-    get_iom_receiver<RequestList>(m_requests);
-  } catch (const ers::Issue& excpt) {
-    throw InvalidQueueFatalError(ERS_HERE, get_name(), "output", excpt);
-  }
-
   for (auto con : mdal->get_outputs()) {
     if (con->get_data_type() == datatype_to_string<RequestList>()) {
       m_generator_connections.push_back(con->UID());
     }
+  }
+
+  // check if the connections are ok
+  // (the order of these calls is important:  direct-connection receivers first,
+  // followed by pub-sub senders, then direct-connection senders, and finally
+  // pub-sub receivers)
+  auto iom = iomanager::IOManager::get();
+  iom->check_receiver_readiness<IntList>(m_list_connection, std::chrono::milliseconds(5000));
+  iom->check_receiver_readiness<RequestList>(m_requests, std::chrono::milliseconds(5000));
+  for (auto const& tmp_conn : m_generator_connections) {
+    iom->check_sender_readiness<RequestList>(tmp_conn, std::chrono::milliseconds(5000));
   }
 
   m_send_timeout = std::chrono::milliseconds(mdal->get_send_timeout_ms());
