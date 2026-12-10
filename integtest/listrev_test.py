@@ -36,6 +36,9 @@ excluded_substring_map = {
     "listrev": ["connect: Connection refused"]
 }
 
+def maximum_parallelism():
+    print(7)
+
 # The arguments to pass to the config generator, excluding the json
 # output directory (the test framework handles that)
 
@@ -44,21 +47,28 @@ common_config_obj.config_session_name = "lr-session"
 
 single_app_conf = copy.deepcopy(common_config_obj)
 single_app_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-singleapp.data.xml"
+single_app_conf.daq_session_name = "lr-single-app"
 v_conf = copy.deepcopy(common_config_obj)
 v_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-v.data.xml"
+v_conf.daq_session_name = "lr-separate-verifier"
 g_conf = copy.deepcopy(common_config_obj)
 g_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-g.data.xml"
+g_conf.daq_session_name = "lr-separate-generator"
 r_conf = copy.deepcopy(common_config_obj)
 r_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-r.data.xml"
+r_conf.daq_session_name = "lr-separate-reverser"
 separate_conf = copy.deepcopy(common_config_obj)
 separate_conf.predefined_config_db = (
     os.path.dirname(__file__) + "/../config/lrSession-separate.data.xml"
 )
+separate_conf.daq_session_name = "lr-independent-apps"
 multigen_conf = copy.deepcopy(common_config_obj)
 multigen_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-gg.data.xml"
+multigen_conf.daq_session_name = "lr-multiple-generator"
 
 large_conf = copy.deepcopy(common_config_obj)
 large_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession.data.xml"
+large_conf.daq_session_name = "lr-large-system"
 
 confgen_arguments = {
     "Single App": single_app_conf,
@@ -78,13 +88,17 @@ dunerc_command_list = (
 
 # The tests themselves
 
+def test_all_aspects(run_dunerc, caplog):
+    check_dunerc_success(run_dunerc, caplog)
+    check_log_files(run_dunerc)
 
-def test_dunerc_success(run_dunerc, caplog):
+
+def check_dunerc_success(run_dunerc, caplog):
     # check for run control success, problems during pytest setup, etc.
     utility_functions.basic_checks(run_dunerc, caplog, print_test_name=True)
 
 
-def test_log_files(run_dunerc):
+def check_log_files(run_dunerc):
     if check_for_logfile_errors:
         # Check that there are no warnings or errors in the log files
         assert log_file_checks.logs_are_error_free(
