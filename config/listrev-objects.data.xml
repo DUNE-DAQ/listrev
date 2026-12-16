@@ -475,12 +475,12 @@
 
 <obj class="Service" id="listrev_control">
  <attr name="protocol" type="string" val="rest"/>
- <attr name="port" type="u16" val="23340"/>
+ <attr name="port" type="u16" val="0"/>
 </obj>
 
 <obj class="Service" id="local-connectivity-service">
  <attr name="protocol" type="string" val="http"/>
- <attr name="port" type="u16" val="25000"/>
+ <attr name="port" type="u16" val="0"/>
 </obj>
 
 <obj class="Service" id="requestInput">
@@ -535,7 +535,7 @@
 
 <obj class="Variable" id="local-env-connectivity-port">
  <attr name="name" type="string" val="CONNECTION_PORT"/>
- <attr name="value" type="string" val="25000"/>
+ <attr name="value" type="string" val="0"/>
 </obj>
 
 <obj class="VariableSet" id="common-env">
