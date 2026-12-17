@@ -161,7 +161,7 @@
 
 <obj class="Service" id="root-controller-single_control">
  <attr name="protocol" type="string" val="grpc"/>
- <attr name="port" type="u16" val="23004"/>
+ <attr name="port" type="u16" val="0"/>
 </obj>
 
 <obj class="Session" id="lr-session">
