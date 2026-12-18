@@ -490,7 +490,7 @@
 
 <obj class="Service" id="listrev_control">
  <attr name="protocol" type="string" val="rest"/>
- <attr name="port" type="u16" val="23340"/>
+ <attr name="port" type="u16" val="0"/>
 </obj>
 
 <obj class="Service" id="local-connectivity-service">
