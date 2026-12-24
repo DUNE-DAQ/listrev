@@ -46,6 +46,7 @@ ListReverser::ListReverser(const std::string& name)
   register_command("conf", &ListReverser::do_conf);
   register_command("start", &ListReverser::do_start);
   register_command("stop", &ListReverser::do_stop);
+  register_command("scrap", &ListReverser::do_unconfigure);
 }
 
 void
@@ -53,7 +54,7 @@ ListReverser::do_conf(const CommandData_t& /*startobj*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
 
-  auto & manager = get_configuration_manager();
+  auto& manager = get_configuration_manager();
 
   auto mdal = manager.get_dal<dal::ListReverser>(get_name());
   for (auto con : mdal->get_inputs()) {
@@ -81,6 +82,15 @@ ListReverser::do_conf(const CommandData_t& /*startobj*/)
       m_generator_connections.push_back(con->UID());
     }
   }
+
+  m_requests_received.store(0);
+  m_requests_sent.store(0);
+  m_lists_received.store(0);
+  m_lists_sent.store(0);
+  m_total_requests_received.store(0);
+  m_total_requests_sent.store(0);
+  m_total_lists_received.store(0);
+  m_total_lists_sent.store(0);
 
   m_send_timeout = std::chrono::milliseconds(mdal->get_send_timeout_ms());
   m_request_timeout = std::chrono::milliseconds(mdal->get_request_timeout_ms());
@@ -151,7 +161,26 @@ ListReverser::do_stop(const CommandData_t& /*stopobj*/)
            << " lists, and sent " << m_total_lists_sent.load() << " reversed list messages";
   ers::info(ProgressUpdate(ERS_HERE, get_name(), oss_summ.str()));
 
+  m_requests_received.store(0);
+  m_requests_sent.store(0);
+  m_lists_received.store(0);
+  m_lists_sent.store(0);
+  m_total_requests_received.store(0);
+  m_total_requests_sent.store(0);
+  m_total_lists_received.store(0);
+  m_total_lists_sent.store(0);
+
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
+}
+
+void
+ListReverser::do_unconfigure(const CommandData_t& /*args*/)
+{
+  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
+
+  m_generator_connections.clear();
+
+  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }
 
 void

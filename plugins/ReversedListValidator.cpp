@@ -47,6 +47,7 @@ ReversedListValidator::ReversedListValidator(const std::string& name)
   register_command("conf", &ReversedListValidator::do_conf);
   register_command("start", &ReversedListValidator::do_start);
   register_command("stop", &ReversedListValidator::do_stop);
+  register_command("scrap", &ReversedListValidator::do_unconfigure);
 }
 
 void
@@ -54,7 +55,7 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
 
-  auto & manager = get_configuration_manager();
+  auto& manager = get_configuration_manager();
 
   auto mdal = manager.get_dal<dal::ReversedListValidator>(get_name());
   for (auto con : mdal->get_inputs()) {
@@ -78,6 +79,17 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
   }
   m_num_generators = m_generatorIds.size();
 
+  m_requests_total.store(0);
+  m_new_requests.store(0);
+  m_total_lists.store(0);
+  m_new_lists.store(0);
+  m_total_reversed.store(0);
+  m_new_reversed.store(0);
+  m_total_valid_pairs.store(0);
+  m_valid_list_pairs.store(0);
+  m_total_invalid_pairs.store(0);
+  m_invalid_list_pairs.store(0);
+
   // these are just tests to check if the connections are ok
   auto iom = iomanager::IOManager::get();
   iom->get_receiver<ReversedList>(m_list_connection);
@@ -94,7 +106,6 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
   TLOG() << get_name() << " successfully configured";
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_conf() method";
 }
-
 
 void
 ReversedListValidator::generate_opmon_data()
@@ -153,7 +164,28 @@ ReversedListValidator::do_stop(const CommandData_t& /*args*/)
            << " reversed lists to their original data, and found " << m_total_invalid_pairs.load() << " mismatches. ";
   ers::info(ProgressUpdate(ERS_HERE, get_name(), oss_summ.str()));
 
+  m_requests_total.store(0);
+  m_new_requests.store(0);
+  m_total_lists.store(0);
+  m_new_lists.store(0);
+  m_total_reversed.store(0);
+  m_new_reversed.store(0);
+  m_total_valid_pairs.store(0);
+  m_valid_list_pairs.store(0);
+  m_total_invalid_pairs.store(0);
+  m_invalid_list_pairs.store(0);
+
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
+}
+
+void
+ReversedListValidator::do_unconfigure(const CommandData_t& /*args*/)
+{
+  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
+
+  m_generatorIds.clear();
+
+  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }
 
 /**
