@@ -37,7 +37,8 @@ excluded_substring_map = {
 }
 
 def maximum_parallelism():
-    print(7)
+    maxp = int(os.cpu_count() / 8)
+    print(min(maxp, len(confgen_arguments)))
 
 # The arguments to pass to the config generator, excluding the json
 # output directory (the test framework handles that)
