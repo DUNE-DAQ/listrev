@@ -10,6 +10,7 @@ import integrationtest.utility_functions as utility_functions
 from integrationtest.verbosity_helper import IntegtestVerbosityLevels
 
 import functools
+
 print = functools.partial(print, flush=True)  # always flush print() output
 
 pytest_plugins = "integrationtest.integrationtest_drunc"
@@ -24,21 +25,23 @@ expected_event_count_tolerance = expected_event_count / 20
 
 excluded_substring_map = {
     "-controller": [
-        'ERROR.*Broadcast:.*Propagating take_control to children',
-        'ERROR.*Broadcast:.*Propagating describe to children',
-        'WARNING.*Broadcast:.*There is no broadcasting service!',
+        "ERROR.*Broadcast:.*Propagating take_control to children",
+        "ERROR.*Broadcast:.*Propagating describe to children",
+        "WARNING.*Broadcast:.*There is no broadcasting service!",
         "Worker with pid \\d+ was terminated due to signal",
     ],
     "local-connection-server": [
         "errorlog: -",
         "Worker with pid \\d+ was terminated due to signal",
     ],
-    "listrev": ["connect: Connection refused"]
+    "listrev": ["connect: Connection refused"],
 }
+
 
 def maximum_parallelism():
     maxp = int(os.cpu_count() / 8)
     print(min(maxp, len(confgen_arguments)))
+
 
 # The arguments to pass to the config generator, excluding the json
 # output directory (the test framework handles that)
@@ -47,16 +50,24 @@ common_config_obj = data_classes.integtest_params_for_predefined_dunedaq_config(
 common_config_obj.config_session_name = "lr-session"
 
 single_app_conf = copy.deepcopy(common_config_obj)
-single_app_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-singleapp.data.xml"
+single_app_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession-singleapp.data.xml"
+)
 single_app_conf.daq_session_name = "lr-single-app"
 v_conf = copy.deepcopy(common_config_obj)
-v_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-v.data.xml"
+v_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession-v.data.xml"
+)
 v_conf.daq_session_name = "lr-separate-verifier"
 g_conf = copy.deepcopy(common_config_obj)
-g_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-g.data.xml"
+g_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession-g.data.xml"
+)
 g_conf.daq_session_name = "lr-separate-generator"
 r_conf = copy.deepcopy(common_config_obj)
-r_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-r.data.xml"
+r_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession-r.data.xml"
+)
 r_conf.daq_session_name = "lr-separate-reverser"
 separate_conf = copy.deepcopy(common_config_obj)
 separate_conf.predefined_config_db = (
@@ -64,11 +75,15 @@ separate_conf.predefined_config_db = (
 )
 separate_conf.daq_session_name = "lr-independent-apps"
 multigen_conf = copy.deepcopy(common_config_obj)
-multigen_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession-gg.data.xml"
+multigen_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession-gg.data.xml"
+)
 multigen_conf.daq_session_name = "lr-multiple-generator"
 
 large_conf = copy.deepcopy(common_config_obj)
-large_conf.predefined_config_db = os.path.dirname(__file__) + "/../config/lrSession.data.xml"
+large_conf.predefined_config_db = (
+    os.path.dirname(__file__) + "/../config/lrSession.data.xml"
+)
 large_conf.daq_session_name = "lr-large-system"
 
 confgen_arguments = {
@@ -89,6 +104,7 @@ dunerc_command_list = (
 
 # The tests themselves
 
+
 def test_all_aspects(run_dunerc, caplog):
     check_dunerc_success(run_dunerc, caplog)
     check_log_files(run_dunerc)
@@ -105,8 +121,9 @@ def check_log_files(run_dunerc):
     if check_for_logfile_errors:
         # Check that there are no warnings or errors in the log files
         assert log_file_checks.logs_are_error_free(
-            run_dunerc.log_files, excluded_substring_map=excluded_substring_map,
-            verbosity_helper=run_dunerc.verbosity_helper
+            run_dunerc.log_files,
+            excluded_substring_map=excluded_substring_map,
+            verbosity_helper=run_dunerc.verbosity_helper,
         )
 
     # Exiting do_stop() method, generated 2081 lists, and sent 2081 list messages DAQModule: rdlg0
@@ -129,7 +146,7 @@ def check_log_files(run_dunerc):
         number_of_reversers = 2
 
     for idx in range(len(run_dunerc.log_files)):
-        for line in open(run_dunerc.log_files[idx], errors='ignore').readlines():
+        for line in open(run_dunerc.log_files[idx], errors="ignore").readlines():
             if "Exiting do_stop" in line:
                 if "RandomDataListGenerator" in line:
                     m = re.search(
@@ -154,47 +171,75 @@ def check_log_files(run_dunerc):
                     validator_received_reversed = int(m.group(1))
                     validator_errors = int(m.group(3))
 
-    do_verbose_printout = run_dunerc.verbosity_helper.compare_level(IntegtestVerbosityLevels.drunc_transitions)
+    do_verbose_printout = run_dunerc.verbosity_helper.compare_level(
+        IntegtestVerbosityLevels.drunc_transitions
+    )
     if do_verbose_printout:
         print()
 
     if do_verbose_printout:
         if number_of_generators > 1:
-            print(f"Checking number of lists generated by 1 of {number_of_generators} generators: {generator_generated} >= {expected_event_count - expected_event_count_tolerance}")
+            print(
+                f"Checking number of lists generated by 1 of {number_of_generators} generators: {generator_generated} >= {expected_event_count - expected_event_count_tolerance}"
+            )
         else:
-            print(f"Checking number of generated lists: {generator_generated} >= {expected_event_count - expected_event_count_tolerance}")
+            print(
+                f"Checking number of generated lists: {generator_generated} >= {expected_event_count - expected_event_count_tolerance}"
+            )
     assert generator_generated >= expected_event_count - expected_event_count_tolerance
 
     if do_verbose_printout:
         if number_of_generators > 1:
-            print(f"Checking number of lists sent by 1 of {number_of_generators} generators: {generator_sent} >= {expected_event_count - expected_event_count_tolerance}")
+            print(
+                f"Checking number of lists sent by 1 of {number_of_generators} generators: {generator_sent} >= {expected_event_count - expected_event_count_tolerance}"
+            )
         else:
-            print(f"Checking number of sent lists by generator: {generator_sent} >= {expected_event_count - expected_event_count_tolerance}")
+            print(
+                f"Checking number of sent lists by generator: {generator_sent} >= {expected_event_count - expected_event_count_tolerance}"
+            )
     assert generator_sent >= expected_event_count - expected_event_count_tolerance
 
-    expected_reverser_received = generator_sent * number_of_generators / number_of_reversers
+    expected_reverser_received = (
+        generator_sent * number_of_generators / number_of_reversers
+    )
     if do_verbose_printout:
         if number_of_reversers > 1:
-            print(f"Checking number of lists received by 1 of {number_of_reversers} reversers: {reverser_received} ~= {expected_reverser_received}")
+            print(
+                f"Checking number of lists received by 1 of {number_of_reversers} reversers: {reverser_received} ~= {expected_reverser_received}"
+            )
         else:
-            print(f"Checking number of lists received by reverser: {reverser_received} ~= {expected_reverser_received}")
-    assert reverser_received >= (expected_reverser_received * 0.995) and reverser_received <= (expected_reverser_received * 1.005)
+            print(
+                f"Checking number of lists received by reverser: {reverser_received} ~= {expected_reverser_received}"
+            )
+    assert reverser_received >= (
+        expected_reverser_received * 0.995
+    ) and reverser_received <= (expected_reverser_received * 1.005)
 
     expected_reversed_sent = generator_sent / number_of_reversers
     if do_verbose_printout:
         if number_of_reversers > 1:
-            print(f"Checking number of reversed lists sent by 1 of {number_of_reversers} reversers: {reverser_sent} ~= {expected_reversed_sent}")
+            print(
+                f"Checking number of reversed lists sent by 1 of {number_of_reversers} reversers: {reverser_sent} ~= {expected_reversed_sent}"
+            )
         else:
-            print(f"Checking number of reversed lists sent by reverser: {reverser_sent} ~= {expected_reversed_sent}")
-    assert reverser_sent >= (expected_reversed_sent * 0.995) and reverser_sent <= (expected_reversed_sent * 1.005)
+            print(
+                f"Checking number of reversed lists sent by reverser: {reverser_sent} ~= {expected_reversed_sent}"
+            )
+    assert reverser_sent >= (expected_reversed_sent * 0.995) and reverser_sent <= (
+        expected_reversed_sent * 1.005
+    )
 
     expected_validator_received = generator_sent * number_of_generators
     if do_verbose_printout:
-        print(f"Checking number of lists received by validator: {validator_received} == {expected_validator_received}")
+        print(
+            f"Checking number of lists received by validator: {validator_received} == {expected_validator_received}"
+        )
     assert validator_received == expected_validator_received
 
     if do_verbose_printout:
-        print(f"Checking number of reversed list sets received by validator: {validator_received_reversed} == {generator_sent}")
+        print(
+            f"Checking number of reversed list sets received by validator: {validator_received_reversed} == {generator_sent}"
+        )
     assert validator_received_reversed == generator_sent
 
     if do_verbose_printout:
