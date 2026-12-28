@@ -282,12 +282,12 @@ ReversedListValidator::process_list(const ReversedList& list)
       continue;
     }
 
-    TLOG_DEBUG(TLVL_LIST_VALIDATION)
-      << get_name() << ": Re-reversing the reversed list so that it can be compared to the original list";
+    TLOG_DEBUG(TLVL_PROCESS_LIST) << get_name()
+                                  << ": Re-reversing the reversed list so that it can be compared to the original list";
     auto reversed = list_data.reversed.list;
     std::reverse(reversed.begin(), reversed.end());
 
-    TLOG_DEBUG(TLVL_LIST_VALIDATION) << get_name() << ": Comparing the doubly-reversed list with the original list";
+    TLOG_DEBUG(TLVL_PROCESS_LIST) << get_name() << ": Comparing the doubly-reversed list with the original list";
     if (reversed != list_data.original.list) {
       std::ostringstream oss_rev;
       oss_rev << reversed;
