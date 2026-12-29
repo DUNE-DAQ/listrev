@@ -380,7 +380,7 @@
 
 <obj class="Queue" id="creates_queue">
  <attr name="data_type" type="string" val="CreateList"/>
- <attr name="capacity" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="100"/>
  <attr name="send_timeout_ms" type="u32" val="1000"/>
  <attr name="recv_timeout_ms" type="u32" val="1000"/>
  <attr name="queue_type" type="enum" val="kFollyMPMCQueue"/>
@@ -388,7 +388,7 @@
 
 <obj class="Queue" id="lr0_list_queue">
  <attr name="data_type" type="string" val="IntList"/>
- <attr name="capacity" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="100"/>
  <attr name="send_timeout_ms" type="u32" val="1000"/>
  <attr name="recv_timeout_ms" type="u32" val="1000"/>
  <attr name="queue_type" type="enum" val="kFollySPSCQueue"/>
@@ -396,7 +396,7 @@
 
 <obj class="Queue" id="lr0_request_queue">
  <attr name="data_type" type="string" val="RequestList"/>
- <attr name="capacity" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="100"/>
  <attr name="send_timeout_ms" type="u32" val="1000"/>
  <attr name="recv_timeout_ms" type="u32" val="1000"/>
  <attr name="queue_type" type="enum" val="kFollySPSCQueue"/>
@@ -404,7 +404,7 @@
 
 <obj class="Queue" id="rdlg0_request_queue">
  <attr name="data_type" type="string" val="RequestList"/>
- <attr name="capacity" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="100"/>
  <attr name="send_timeout_ms" type="u32" val="1000"/>
  <attr name="recv_timeout_ms" type="u32" val="1000"/>
  <attr name="queue_type" type="enum" val="kFollySPSCQueue"/>
@@ -412,7 +412,7 @@
 
 <obj class="Queue" id="validator_list_queue">
  <attr name="data_type" type="string" val="ReversedList"/>
- <attr name="capacity" type="u32" val="10"/>
+ <attr name="capacity" type="u32" val="100"/>
  <attr name="send_timeout_ms" type="u32" val="1000"/>
  <attr name="recv_timeout_ms" type="u32" val="1000"/>
  <attr name="queue_type" type="enum" val="kFollySPSCQueue"/>
