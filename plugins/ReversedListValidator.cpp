@@ -70,7 +70,7 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
     }
     if (con->get_data_type() == datatype_to_string<RequestList>()) {
       m_num_reversers++;
-      m_reveserIds.push_back(con->UID());
+      m_reverserIds.push_back(con->UID());
     }
   }
 
@@ -194,7 +194,7 @@ ReversedListValidator::do_unconfigure(const CommandData_t& /*args*/)
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
 
   m_generatorIds.clear();
-  m_reveserIds.clear();
+  m_reverserIds.clear();
   m_num_reversers = 0;
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
@@ -331,7 +331,7 @@ ReversedListValidator::send_request(int id)
   req.list_id = id;
   req.destination = m_list_connection;
 
-  get_iomanager()->get_sender<RequestList>(m_reveserIds[reverser_id])->send(std::move(req), m_send_timeout);
+  get_iomanager()->get_sender<RequestList>(m_reverserIds[reverser_id])->send(std::move(req), m_send_timeout);
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting send_request() method";
 }

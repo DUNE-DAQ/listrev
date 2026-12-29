@@ -103,7 +103,7 @@ private:
   size_t m_request_rate_hz{ 100 };
 
   std::vector<uint32_t> m_generatorIds; // NOLINT(build/unsigned)
-  std::vector<std::string> m_reveserIds;
+  std::vector<std::string> m_reverserIds;
 
   // Monitoring
   std::atomic<uint64_t> m_requests_total{ 0 };      // NOLINT(build/unsigned)
