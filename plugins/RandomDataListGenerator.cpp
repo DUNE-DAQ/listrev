@@ -49,10 +49,25 @@ RandomDataListGenerator::RandomDataListGenerator(const std::string& name)
 }
 
 void
-RandomDataListGenerator::init(std::shared_ptr<appfwk::ConfigurationManager> mcfg)
+RandomDataListGenerator::generate_opmon_data()
 {
-  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering init() method";
-  auto mdal = mcfg->get_dal<dal::RandomDataListGenerator>(get_name());
+  opmon::RandomListGeneratorInfo fcr;
+
+  fcr.set_generated_numbers(m_generated_tot.load());
+  fcr.set_new_generated_numbers(m_generated.exchange(0));
+  fcr.set_lists_sent(m_sent_tot.load());
+  fcr.set_new_lists_sent(m_sent.exchange(0));
+
+  publish(std::move(fcr));
+}
+
+void
+RandomDataListGenerator::do_conf(const CommandData_t& /*args*/)
+{
+  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
+
+  auto& manager = get_configuration_manager();
+  auto mdal = manager.get_dal<dal::RandomDataListGenerator>(get_name());
 
   if (mdal == nullptr) {
     throw appfwk::CommandFailed(ERS_HERE, get_name(), "init", "Unable to load module configuration");
@@ -78,28 +93,12 @@ RandomDataListGenerator::init(std::shared_ptr<appfwk::ConfigurationManager> mcfg
   m_list_mode =
     static_cast<ListMode>(m_generator_id % (static_cast<uint16_t>(ListMode::MAX) + 1)); // NOLINT(build/unsigned)
 
-  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting init() method";
-}
+  m_generated.store(0);
+  m_generated_tot.store(0);
+  m_sent.store(0);
+  m_sent_tot.store(0);
+  m_storage.flush();
 
-void
-RandomDataListGenerator::generate_opmon_data()
-{
-  opmon::RandomListGeneratorInfo fcr;
-
-  fcr.set_generated_numbers(m_generated_tot.load());
-  fcr.set_new_generated_numbers(m_generated.exchange(0));
-  fcr.set_lists_sent(m_sent_tot.load());
-  fcr.set_new_lists_sent(m_sent.exchange(0));
-
-  publish(std::move(fcr));
-}
-
-void
-RandomDataListGenerator::do_conf(const CommandData_t& /*args*/)
-{
-  TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_conf() method";
-
-  auto iom = iomanager::IOManager::get();
   // Add this callback early as this is a pub/sub connection
   iom->add_callback<CreateList>(m_create_connection,
                                 get_name(),
@@ -113,6 +112,12 @@ void
 RandomDataListGenerator::do_start(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_start() method";
+
+  // We shouldn't flush the ListStorage data member (m_storage) here because it might
+  // already have new entries in it. That can happen when other listrev DAQModules
+  // start faster than this one, in any given DAQ session. This is a consequence of
+  // installing the CreateList callback in do_conf(), but that still seems like the
+  // best place for doing that, so that we don't miss any messages.
 
   auto iom = iomanager::IOManager::get();
   iom->add_callback<RequestList>(
@@ -139,8 +144,6 @@ RandomDataListGenerator::do_stop(const CommandData_t& /*args*/)
 
   auto iom = iomanager::IOManager::get();
   iom->remove_callback<RequestList>(m_request_connection);
-  iom->remove_callback<CreateList>(m_create_connection, get_name());
-  m_storage.flush();
 
   TLOG() << get_name() << " successfully stopped";
 
@@ -149,6 +152,12 @@ RandomDataListGenerator::do_stop(const CommandData_t& /*args*/)
            << m_sent_tot.load() << " list messages";
   ers::info(ProgressUpdate(ERS_HERE, get_name(), oss_summ.str()));
 
+  m_generated.store(0);
+  m_generated_tot.store(0);
+  m_sent.store(0);
+  m_sent_tot.store(0);
+  m_storage.flush();
+
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
 }
 
@@ -156,6 +165,9 @@ void
 RandomDataListGenerator::do_unconfigure(const CommandData_t& /*args*/)
 {
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
+
+  auto iom = iomanager::IOManager::get();
+  iom->remove_callback<CreateList>(m_create_connection, get_name());
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }
@@ -246,7 +258,7 @@ RandomDataListGenerator::process_request_list(const RequestList& request)
 
   if (!list_found) {
     std::ostringstream oss_warn;
-    oss_warn << "wait for list \"" << request.list_id << "\"";
+    oss_warn << "retrieve list \"" << request.list_id << "\"";
     ers::warning(dunedaq::iomanager::TimeoutExpired(ERS_HERE, get_name(), oss_warn.str(), m_request_timeout.count()));
     return;
   }
