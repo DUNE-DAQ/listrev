@@ -97,6 +97,7 @@ RandomDataListGenerator::do_conf(const CommandData_t& /*args*/)
   m_generated_tot.store(0);
   m_sent.store(0);
   m_sent_tot.store(0);
+  m_storage.flush();
 
   // Add this callback early as this is a pub/sub connection
   iom->add_callback<CreateList>(m_create_connection,
@@ -151,11 +152,11 @@ RandomDataListGenerator::do_stop(const CommandData_t& /*args*/)
            << m_sent_tot.load() << " list messages";
   ers::info(ProgressUpdate(ERS_HERE, get_name(), oss_summ.str()));
 
-  m_storage.flush();
   m_generated.store(0);
   m_generated_tot.store(0);
   m_sent.store(0);
   m_sent_tot.store(0);
+  m_storage.flush();
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
 }
@@ -167,7 +168,6 @@ RandomDataListGenerator::do_unconfigure(const CommandData_t& /*args*/)
 
   auto iom = iomanager::IOManager::get();
   iom->remove_callback<CreateList>(m_create_connection, get_name());
-  m_storage.flush();
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }

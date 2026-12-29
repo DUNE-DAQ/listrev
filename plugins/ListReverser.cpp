@@ -92,6 +92,8 @@ ListReverser::do_conf(const CommandData_t& /*startobj*/)
   m_total_lists_received.store(0);
   m_total_lists_sent.store(0);
 
+  m_pending_lists.clear();
+
   m_send_timeout = std::chrono::milliseconds(mdal->get_send_timeout_ms());
   m_request_timeout = std::chrono::milliseconds(mdal->get_request_timeout_ms());
   m_reverser_id = mdal->get_reverser_id();
@@ -169,6 +171,8 @@ ListReverser::do_stop(const CommandData_t& /*stopobj*/)
   m_total_requests_sent.store(0);
   m_total_lists_received.store(0);
   m_total_lists_sent.store(0);
+
+  m_pending_lists.clear();
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
 }

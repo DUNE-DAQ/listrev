@@ -90,6 +90,11 @@ ReversedListValidator::do_conf(const CommandData_t& /*args*/)
   m_total_invalid_pairs.store(0);
   m_invalid_list_pairs.store(0);
 
+  {
+    std::lock_guard<std::mutex> lk(m_outstanding_id_mutex);
+    m_outstanding_ids.clear();
+  }
+
   // these are just tests to check if the connections are ok
   auto iom = iomanager::IOManager::get();
   iom->get_receiver<ReversedList>(m_list_connection);
@@ -175,6 +180,11 @@ ReversedListValidator::do_stop(const CommandData_t& /*args*/)
   m_total_invalid_pairs.store(0);
   m_invalid_list_pairs.store(0);
 
+  {
+    std::lock_guard<std::mutex> lk(m_outstanding_id_mutex);
+    m_outstanding_ids.clear();
+  }
+
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_stop() method";
 }
 
@@ -184,6 +194,8 @@ ReversedListValidator::do_unconfigure(const CommandData_t& /*args*/)
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Entering do_unconfigure() method";
 
   m_generatorIds.clear();
+  m_reveserIds.clear();
+  m_num_reversers = 0;
 
   TLOG_DEBUG(TLVL_ENTER_EXIT_METHODS) << get_name() << ": Exiting do_unconfigure() method";
 }
