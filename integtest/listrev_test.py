@@ -39,7 +39,7 @@ excluded_substring_map = {
 
 
 def maximum_parallelism():
-    maxp = int(os.cpu_count() / 8)
+    maxp = int(os.cpu_count() / 10)
     print(min(maxp, len(confgen_arguments)))
 
 
@@ -79,12 +79,24 @@ multigen_conf.predefined_config_db = (
     os.path.dirname(__file__) + "/../config/lrSession-gg.data.xml"
 )
 multigen_conf.daq_session_name = "lr-multiple-generator"
+multigen_conf.config_substitutions.append(
+    data_classes.attribute_substitution(        # Extend the request timeout for all ListReversers
+        obj_class="ListReverser",               # so that any temporary slowness caused by running
+        updates={"request_timeout_ms": "2500"}, # tests in parallel doesn't cause a problem.
+    )
+)
 
 large_conf = copy.deepcopy(common_config_obj)
 large_conf.predefined_config_db = (
     os.path.dirname(__file__) + "/../config/lrSession.data.xml"
 )
 large_conf.daq_session_name = "lr-large-system"
+large_conf.config_substitutions.append(
+    data_classes.attribute_substitution(        # Extend the request timeout for all ListReversers
+        obj_class="ListReverser",               # so that any temporary slowness caused by running
+        updates={"request_timeout_ms": "2500"}, # tests in parallel doesn't cause a problem.
+    )
+)
 
 confgen_arguments = {
     "Single App": single_app_conf,
