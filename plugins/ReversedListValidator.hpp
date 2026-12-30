@@ -61,6 +61,7 @@ private:
   void do_conf(const CommandData_t& obj);
   void do_start(const CommandData_t& obj);
   void do_stop(const CommandData_t& obj);
+  void do_unconfigure(const CommandData_t& obj);
 
   // Threading
   dunedaq::utilities::WorkerThread m_work_thread;
@@ -102,7 +103,7 @@ private:
   size_t m_request_rate_hz{ 100 };
 
   std::vector<uint32_t> m_generatorIds; // NOLINT(build/unsigned)
-  std::vector<std::string> m_reveserIds;
+  std::vector<std::string> m_reverserIds;
 
   // Monitoring
   std::atomic<uint64_t> m_requests_total{ 0 };      // NOLINT(build/unsigned)

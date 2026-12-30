@@ -51,7 +51,6 @@ public:
   ListReverser(ListReverser&&) = delete;                 ///< ListReverser is not move-constructible
   ListReverser& operator=(ListReverser&&) = delete;      ///< ListReverser is not move-assignable
 
-  
 protected:
   void generate_opmon_data() override;
 
@@ -60,6 +59,7 @@ private:
   void do_conf(const CommandData_t& obj);
   void do_start(const CommandData_t& obj);
   void do_stop(const CommandData_t& obj);
+  void do_unconfigure(const CommandData_t& obj);
 
   // Callbacks
   void process_list_request(const RequestList& request);
